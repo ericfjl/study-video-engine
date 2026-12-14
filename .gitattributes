@@ -1,0 +1,8 @@
+# 确定性要求：engine 目录哈希是 conformance / VENDOR.json 的校验依据，
+# 行尾差异会让同一份源码在 Windows/Linux 上算出不同哈希。
+* text=auto eol=lf
+*.py  text eol=lf
+*.json text eol=lf
+*.md   text eol=lf
+*.tsv  text eol=lf
+*.tmpl text eol=lf
