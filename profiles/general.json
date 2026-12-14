@@ -1,0 +1,60 @@
+{
+  "contract": 1,
+  "name": "general",
+  "display_name": "学习视频 · 通用",
+  "derived_from": "Mayer 多媒体学习理论默认值 + 引擎内置兜底；不含学科特化调参，详见 references/teaching_design.md",
+  "labels": {
+    "title": "整表高亮跟读",
+    "footer": "整表一屏 · 读到哪条哪条亮",
+    "main": "条目",
+    "meaning": "说明"
+  },
+  "voice": {
+    "main": {
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-10%",
+      "pitch": "+0Hz",
+      "volume": "+0%",
+      "tempo": 1.0,
+      "target_db": -12.0,
+      "eq": ""
+    },
+    "meaning": {
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-20%",
+      "pitch": "-20Hz",
+      "volume": "-6%",
+      "tempo": 1.5,
+      "target_db": -12.0,
+      "eq": ""
+    }
+  },
+  "timing": {
+    "mode": "variable",
+    "gap": 0.5,
+    "lead_in": 0.15,
+    "gap_main_meaning": 0.25,
+    "lead": 1.0,
+    "tail": 1.0,
+    "per_card": 4.5,
+    "bgm": 0.28
+  },
+  "loudness": {
+    "target_lufs": -11.0,
+    "tp": -1.5,
+    "boost_db": 2.5,
+    "boost_limit": 0.89,
+    "mux_gain": -1.5
+  },
+  "theme": {
+    "particles": 0,
+    "progress": false,
+    "palette": "default",
+    "width": 720,
+    "height": 1280,
+    "fps": 24
+  },
+  "adapter": {"name": "general", "validator": ""},
+  "usage": {"enabled": false, "collect": []},
+  "extra": {}
+}

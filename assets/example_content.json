@@ -1,0 +1,19 @@
+{
+  "contract": 1,
+  "subject": "english",
+  "title": "示例 · 英语跟读 10 词",
+  "source": {"kind": "template", "note": "模板数据，不含真实学生信息；可替换为用户提供的词表"},
+  "items": [
+    {"main": "come",  "hint": "/kʌm/",    "meaning": "来"},
+    {"main": "go",    "hint": "/ɡoʊ/",    "meaning": "去"},
+    {"main": "book",  "hint": "/bʊk/",    "meaning": "书"},
+    {"main": "moon",  "hint": "/muːn/",   "meaning": "月亮"},
+    {"main": "star",  "hint": "/stɑːr/",  "meaning": "星星"},
+    {"main": "water", "hint": "/ˈwɔːtər/","meaning": "水"},
+    {"main": "happy", "hint": "/ˈhæpi/",  "meaning": "快乐的"},
+    {"main": "small", "hint": "/smɔːl/",  "meaning": "小的"},
+    {"main": "green", "hint": "/ɡriːn/",  "meaning": "绿色"},
+    {"main": "sky",   "hint": "/skaɪ/",   "meaning": "天空"}
+  ],
+  "extra": {}
+}

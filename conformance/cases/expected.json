@@ -1,0 +1,24 @@
+{
+  "case": "case_01_example_english",
+  "contract": 1,
+  "description": "用 assets/example_content.json + example_lesson.json + profiles/english.json 做 golden：10 条模板词表，highlight 模式，默认关装饰，参数可溯源。",
+  "inputs": {
+    "content": "assets/example_content.json",
+    "lesson": "assets/example_lesson.json",
+    "profile": "profiles/english.json"
+  },
+  "expected": {
+    "items": 10,
+    "mode": "highlight",
+    "scenes": ["intro", "list_highlight", "outro"],
+    "theme.particles": 0,
+    "theme.progress": false,
+    "voice.main.voice": "en-US-AvaNeural",
+    "voice.main.tempo": 0.85,
+    "voice.meaning.tempo": 1.8,
+    "timing.mode": "variable",
+    "timing.gap": 0.5,
+    "loudness.mux_gain": -1.5,
+    "review_schedule": [1, 2, 4, 7, 14, 30]
+  }
+}

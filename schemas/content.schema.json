@@ -1,0 +1,48 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://study-video-engine/contract/1/content.schema.json",
+  "title": "content.json — 内容层（学科给数据，引擎不解释语义）",
+  "type": "object",
+  "required": ["contract", "subject", "title", "items"],
+  "additionalProperties": false,
+  "properties": {
+    "contract": {
+      "type": "integer",
+      "const": 1,
+      "description": "契约版本。破坏性变更才升 2.0。"
+    },
+    "subject": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{1,31}$",
+      "description": "学科标识，与 profile.name / 学科包名一致"
+    },
+    "title": {"type": "string", "minLength": 1, "maxLength": 80},
+    "items": {
+      "type": "array",
+      "minItems": 1,
+      "description": "清单条目。顺序即默认教学顺序，重排交给 lesson.json。",
+      "items": {
+        "type": "object",
+        "required": ["main"],
+        "additionalProperties": false,
+        "properties": {
+          "main": {"type": "string", "minLength": 1, "maxLength": 64, "description": "主项：大字卡与整表列表显示"},
+          "hint": {"type": "string", "maxLength": 64, "description": "辅助标注：音标 / 拼音 / 作者 / 读法"},
+          "meaning": {"type": "string", "maxLength": 128, "description": "释义 / 译文 / 结果"},
+          "speak_main": {"type": "string", "maxLength": 128, "description": "覆盖主项朗读文本（所见≠所读）"},
+          "speak_meaning": {"type": "string", "maxLength": 128},
+          "extra": {"type": "object", "description": "学科自由区，由 adapter.validator 解释，引擎不读"}
+        }
+      }
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {"type": "string", "enum": ["user", "template", "generated"], "description": "content 一律由用户提供或模板生成；引擎不内置教材"},
+        "note": {"type": "string", "maxLength": 200}
+      }
+    },
+    "extra": {"type": "object"}
+  }
+}

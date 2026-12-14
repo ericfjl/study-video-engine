@@ -1,0 +1,20 @@
+# -*- coding: utf-8 -*-
+"""{{NAME}} 学科 adapter 骨架。
+
+引擎不解释 content.items[].extra 语义，这里才是学科的领地。
+"""
+
+
+def validate(content):
+    """返回警告列表；硬错误抛 ValueError。"""
+    warnings = []
+    for i, it in enumerate(content.get('items', [])):
+        if not it.get('main'):
+            raise ValueError(f'items[{i}].main 为空')
+        # TODO: {{NAME}} 学科专属校验
+    return warnings
+
+
+def prepare(content):
+    """学科专属预处理，返回改写后的 content。默认不改。"""
+    return content

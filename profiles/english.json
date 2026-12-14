@@ -1,0 +1,77 @@
+{
+  "contract": 1,
+  "name": "english",
+  "display_name": "学习视频 · 英语跟读",
+  "derived_from": "local-video-renderer v1.3.0 满意版「850词表_前414词_紧凑大声版_全音标」；参数来自 2026-12-08~12-12 六轮真实听感反馈，逐项理由见 references/teaching_design.md 与 docs/decisions/0006",
+  "labels": {
+    "title": "英语单词 · 整表高亮跟读",
+    "footer": "整表一屏 · 读到哪条哪条亮",
+    "main": "单词",
+    "meaning": "释义"
+  },
+  "voice": {
+    "main": {
+      "voice": "en-US-AvaNeural",
+      "rate": "-10%",
+      "pitch": "+0Hz",
+      "volume": "+0%",
+      "tempo": 0.85,
+      "target_db": -12.0,
+      "eq": "highpass=f=90,equalizer=f=3000:t=q:w=1:g=4,equalizer=f=6500:t=q:w=1:g=3,lowpass=9000"
+    },
+    "meaning": {
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-28%",
+      "pitch": "-30Hz",
+      "volume": "-12%",
+      "tempo": 1.8,
+      "target_db": -12.0,
+      "eq": ""
+    }
+  },
+  "timing": {
+    "mode": "variable",
+    "gap": 0.5,
+    "lead_in": 0.15,
+    "gap_main_meaning": 0.25,
+    "lead": 1.0,
+    "tail": 1.0,
+    "per_card": 4.5,
+    "bgm": 0.28
+  },
+  "loudness": {
+    "target_lufs": -11.0,
+    "tp": -1.5,
+    "boost_db": 2.5,
+    "boost_limit": 0.89,
+    "mux_gain": -1.5
+  },
+  "theme": {
+    "particles": 0,
+    "progress": false,
+    "palette": "default",
+    "width": 720,
+    "height": 1280,
+    "fps": 24
+  },
+  "adapter": {
+    "name": "english",
+    "validator": "adapters.english"
+  },
+  "usage": {
+    "enabled": false,
+    "collect": []
+  },
+  "extra": {
+    "parameter_provenance": {
+      "voice.main.voice": "第2轮：零样本克隆读音飘，5 音色试听后选 Ava",
+      "voice.main.tempo": "第3轮：主项是英文，要慢；中文快、英文慢是主次搞反",
+      "voice.main.eq": "第3轮：低通3200Hz滤掉英文辅音，改低通9000+3k/6.5k提升",
+      "voice.meaning.tempo": "第3轮：中文释义快速带过",
+      "voice.*.target_db": "第3、5轮：中英等响（-12/-12）",
+      "timing.mode": "第4轮：跟随真实语音时长，消除固定窗口的静音，414词31分→25分51秒",
+      "timing.gap": "第4轮：词间只留0.5s净间隔",
+      "loudness": "第5轮：两步响度链，成片 -14.01 LUFS / -0.93 dBTP"
+    }
+  }
+}

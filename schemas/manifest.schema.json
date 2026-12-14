@@ -1,0 +1,54 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://study-video-engine/contract/1/manifest.schema.json",
+  "title": "manifest.json — 可复现清单",
+  "type": "object",
+  "required": ["contract", "engine_version", "inputs", "output"],
+  "additionalProperties": false,
+  "properties": {
+    "contract": {"type": "integer", "const": 1},
+    "engine_version": {"type": "string", "description": "引擎 tag，如 engine-v0.1.0"},
+    "engine_hash": {"type": "string", "description": "engine/ 目录源码 SHA-256（vendor 校验用）"},
+    "generated_at": {"type": "string"},
+    "inputs": {
+      "type": "object",
+      "required": ["content", "lesson", "profile"],
+      "additionalProperties": false,
+      "properties": {
+        "content": {"type": "string", "description": "content.json 的 SHA-256"},
+        "lesson": {"type": "string"},
+        "profile": {"type": "string"}
+      }
+    },
+    "resolved": {
+      "type": "object",
+      "description": "契约解析后的实际渲染参数，用于排查与复现",
+      "properties": {
+        "items": {"type": "integer"},
+        "mode": {"type": "string"},
+        "scenes": {"type": "array", "items": {"type": "string"}},
+        "voices": {"type": "object"},
+        "theme": {"type": "object"}
+      }
+    },
+    "output": {
+      "type": "object",
+      "required": ["path", "sha256"],
+      "additionalProperties": false,
+      "properties": {
+        "path": {"type": "string"},
+        "sha256": {"type": "string"},
+        "bytes": {"type": "integer"},
+        "duration_seconds": {"type": "number"},
+        "lufs": {"type": "number"},
+        "true_peak_dbtp": {"type": "number"}
+      }
+    },
+    "usage": {
+      "type": "object",
+      "description": "反馈回路占位；默认不采集，见 profile.usage",
+      "additionalProperties": false,
+      "properties": {"enabled": {"type": "boolean"}}
+    }
+  }
+}

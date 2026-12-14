@@ -1,0 +1,13 @@
+{
+  "contract": 1,
+  "teaching": {
+    "mode": "highlight",
+    "order": "given",
+    "segment": {"max_items": 120, "max_seconds": 300, "split": false},
+    "review_schedule": [1, 2, 4, 7, 14, 30],
+    "recall": {"prompt_seconds": 2.5, "reveal_seconds": 1.5, "hint_policy": "none"},
+    "difficulty": "normal",
+    "design_notes": "整表一屏高亮对应 Mayer 信号原则；分段与复习排期对应分段原则与间隔重复。默认不加字幕轨（冗余原则）、默认关装饰（一致性原则）。"
+  },
+  "notes": "示例教学计划。改 mode 为 mixed 即引入 recall 场景（渲染留 engine-v0.2.0，契约已可校验）。"
+}

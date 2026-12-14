@@ -1,0 +1,13 @@
+{
+  "suite": "study-video-suite",
+  "contract": 1,
+  "engine_version": "0.1.0",
+  "brand": "study-video",
+  "note": "本文件是构建清单与版本锁，不是运行时依赖声明。Agent Skills 规范无 dependencies 字段，学科包自包含且可单独安装。",
+  "skills": [
+    {"name": "study-video-engine",   "role": "engine",  "listed_on_market": false, "path": "."},
+    {"name": "study-video-english",  "role": "subject", "listed_on_market": true,  "path": "subjects/english"},
+    {"name": "study-video-hanzi",    "role": "subject", "listed_on_market": true,  "path": "subjects/hanzi",   "status": "planned"},
+    {"name": "study-video-math",     "role": "subject", "listed_on_market": true,  "path": "subjects/math",    "status": "planned"}
+  ]
+}

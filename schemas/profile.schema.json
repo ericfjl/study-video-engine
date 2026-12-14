@@ -1,0 +1,108 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://study-video-engine/contract/1/profile.schema.json",
+  "title": "profile.json — 表现层（学科给外观、音色与节奏）",
+  "type": "object",
+  "required": ["contract", "name", "display_name", "voice", "timing", "loudness", "theme"],
+  "additionalProperties": false,
+  "properties": {
+    "contract": {"type": "integer", "const": 1},
+    "name": {"type": "string", "pattern": "^[a-z][a-z0-9-]{1,31}$"},
+    "display_name": {"type": "string", "minLength": 1, "maxLength": 40},
+    "derived_from": {"type": "string", "description": "参数来源与调参轮次，用于溯源经验参数"},
+    "labels": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "title": {"type": "string", "maxLength": 80},
+        "footer": {"type": "string", "maxLength": 80},
+        "main": {"type": "string", "maxLength": 20},
+        "meaning": {"type": "string", "maxLength": 20}
+      }
+    },
+    "voice": {
+      "type": "object",
+      "required": ["main", "meaning"],
+      "additionalProperties": false,
+      "properties": {
+        "main": {"$ref": "#/definitions/voiceSpec"},
+        "meaning": {"$ref": "#/definitions/voiceSpec"}
+      }
+    },
+    "timing": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "可变时长排布：跟随真实语音长度，消除词间静音",
+      "properties": {
+        "mode": {"type": "string", "enum": ["variable", "fixed"], "default": "variable"},
+        "gap": {"type": "number", "minimum": 0, "default": 0.5},
+        "lead_in": {"type": "number", "minimum": 0, "default": 0.15},
+        "gap_main_meaning": {"type": "number", "minimum": 0, "default": 0.25},
+        "lead": {"type": "number", "minimum": 0, "default": 1.0},
+        "tail": {"type": "number", "minimum": 0, "default": 1.0},
+        "per_card": {"type": "number", "minimum": 0.5, "default": 4.5},
+        "bgm": {"type": "number", "minimum": 0, "maximum": 1, "default": 0.28}
+      }
+    },
+    "loudness": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "两步响度链：acompressor+loudnorm+alimiter → boost → mux 衰减",
+      "properties": {
+        "target_lufs": {"type": "number", "default": -11.0},
+        "tp": {"type": "number", "default": -1.5},
+        "boost_db": {"type": "number", "default": 2.5},
+        "boost_limit": {"type": "number", "minimum": 0, "maximum": 1, "default": 0.89},
+        "mux_gain": {"type": "number", "default": -1.5}
+      }
+    },
+    "theme": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "一致性原则：默认关粒子与进度条，禁止无关装饰",
+      "properties": {
+        "particles": {"type": "integer", "minimum": 0, "default": 0},
+        "progress": {"type": "boolean", "default": false},
+        "palette": {"type": "string", "description": "指向 assets/ 下的调色板名"},
+        "width": {"type": "integer", "default": 720},
+        "height": {"type": "integer", "default": 1280},
+        "fps": {"type": "integer", "default": 24}
+      }
+    },
+    "adapter": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "name": {"type": "string"},
+        "validator": {"type": "string", "description": "解释 content.items[].extra 的模块名"}
+      }
+    },
+    "usage": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "反馈回路契约口子：本地、可选、默认关，不含内容与身份",
+      "properties": {
+        "enabled": {"type": "boolean", "default": false},
+        "collect": {"type": "array", "items": {"type": "string", "enum": ["replay", "skip", "split", "tempo_override"]}}
+      }
+    },
+    "extra": {"type": "object"
+    }
+  },
+  "definitions": {
+    "voiceSpec": {
+      "type": "object",
+      "required": ["voice"],
+      "additionalProperties": false,
+      "properties": {
+        "voice": {"type": "string", "minLength": 1},
+        "rate": {"type": "string", "default": "-10%"},
+        "pitch": {"type": "string", "default": "+0Hz"},
+        "volume": {"type": "string", "default": "+0%"},
+        "tempo": {"type": "number", "minimum": 0.25, "maximum": 4, "default": 1.0},
+        "target_db": {"type": "number", "default": -12.0},
+        "eq": {"type": "string", "description": "ffmpeg af 串；空串或 none 关闭"}
+      }
+    }
+  }
+}

@@ -1,0 +1,29 @@
+# Python 缓存
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# 渲染中间产物与成片（本地验证用，不入库）
+_work/
+_v2work/
+_preview/
+final.mp4
+*.wav
+*.mp4
+*.png
+!docs/**/*.png
+build_report*.json
+manifest.json
+VENDOR.json
+
+# 构建产物在 dist/，由 build.py 生成
+dist/
+
+# 一致性套件临时文件
+conformance/cases/_tmp_*
+
+# 编辑器 / 系统
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

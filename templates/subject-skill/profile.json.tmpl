@@ -1,0 +1,15 @@
+{
+  "_comment": "模板参考；build.py --scaffold 会直接以 profiles/general.json 为底生成 profiles/<NAME>.json，确保结构符合 schema。",
+  "contract": 1,
+  "name": "{{NAME}}",
+  "display_name": "学习视频 · {{NAME}}",
+  "derived_from": "必填：写清参数从哪来、调参轮次。经验参数是壁垒，不写清就退化成魔法数字。",
+  "voice": {
+    "main": {"voice": "zh-CN-XiaoxiaoNeural", "tempo": 1.0, "target_db": -12.0},
+    "meaning": {"voice": "zh-CN-XiaoxiaoNeural", "tempo": 1.5, "target_db": -12.0}
+  },
+  "timing": {"mode": "variable", "gap": 0.5},
+  "loudness": {"boost_db": 2.5, "boost_limit": 0.89, "mux_gain": -1.5},
+  "theme": {"particles": 0, "progress": false},
+  "usage": {"enabled": false, "collect": []}
+}

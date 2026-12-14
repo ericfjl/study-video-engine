@@ -1,0 +1,12 @@
+﻿# 模板词表（示例，可替换为用户提供的清单）
+# main	hint	meaning	speak_main	speak_meaning
+come	/kʌm/	来		
+go	/ɡoʊ/	去		
+book	/bʊk/	书		
+moon	/muːn/	月亮		
+star	/stɑːr/	星星		
+water	/ˈwɔːtər/	水		
+happy	/ˈhæpi/	快乐的		
+small	/smɔːl/	小的		
+green	/ɡriːn/	绿色		
+sky	/skaɪ/	天空		

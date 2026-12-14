@@ -1,0 +1,76 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://study-video-engine/contract/1/lesson.schema.json",
+  "title": "lesson.json — 教学编排层（先排教学，再排画面）",
+  "type": "object",
+  "required": ["contract", "teaching"],
+  "additionalProperties": false,
+  "properties": {
+    "contract": {"type": "integer", "const": 1},
+    "teaching": {
+      "type": "object",
+      "required": ["mode"],
+      "additionalProperties": false,
+      "description": "教学设计参数。依据是 Mayer 多媒体学习理论 + 检索练习/间隔重复。",
+      "properties": {
+        "mode": {
+          "type": "string",
+          "enum": ["highlight", "recall", "mixed"],
+          "description": "highlight=整表高亮跟读；recall=主动回忆；mixed=先跟读后回忆"
+        },
+        "order": {
+          "type": "string",
+          "enum": ["given", "reverse", "shuffle", "review_first"],
+          "default": "given",
+          "description": "重排 content.items 的策略；shuffle 需给 seed 保证可复现"
+        },
+        "seed": {"type": "integer", "minimum": 0},
+        "segment": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "分段原则：切成小段、可自定步调",
+          "properties": {
+            "max_items": {"type": "integer", "minimum": 1, "default": 120},
+            "max_seconds": {"type": "number", "minimum": 1, "default": 300},
+            "split": {"type": "boolean", "default": false}
+          }
+        },
+        "review_schedule": {
+          "type": "array",
+          "description": "间隔重复排期（天）。默认 [1,2,4,7,14,30]",
+          "items": {"type": "integer", "minimum": 0},
+          "uniqueItems": true
+        },
+        "recall": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "主动回忆：给提示 → 停顿回想 → 揭示核对",
+          "properties": {
+            "prompt_seconds": {"type": "number", "minimum": 0.5, "default": 2.5},
+            "reveal_seconds": {"type": "number", "minimum": 0.5, "default": 1.5},
+            "hint_policy": {"type": "string", "enum": ["none", "first_letter", "meaning"], "default": "none"}
+          }
+        },
+        "difficulty": {"type": "string", "enum": ["easy", "normal", "hard"], "default": "normal"},
+        "design_notes": {"type": "string", "maxLength": 500, "description": "为什么这样排（写给人看，不参与渲染）"}
+      }
+    },
+    "scenes": {
+      "type": "array",
+      "description": "可选：显式场景序列。省略时由 teaching.mode 推导默认序列。",
+      "items": {
+        "type": "object",
+        "required": ["type"],
+        "additionalProperties": false,
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": ["list_highlight", "recall", "card", "stroke", "diagram", "intro", "outro"]
+          },
+          "params": {"type": "object"}
+        }
+      }
+    },
+    "notes": {"type": "string", "maxLength": 500}
+  }
+}

@@ -1,0 +1,39 @@
+---
+name: study-video-{{NAME}}
+description: 把一份{{DISPLAY}}学习清单做成 720×1280 竖屏「整表一屏、读到哪条哪条放大发亮」的跟读视频，逐条朗读 + 释义提示。当用户说「把这份{{DISPLAY}}清单做成跟读视频」「做{{DISPLAY}}复习视频」时使用。搭基座、派生新学科或校验契约请用 study-video-engine；英语 / 汉字 / 数学分别用对应学科 skill。
+display_name: 学习视频 · {{DISPLAY}}
+display_name_en: Study Video · {{DISPLAY}}
+description_zh: "把{{DISPLAY}}清单变成竖屏跟读视频：整份清单一屏铺开，读到哪条哪条放大发亮，本地渲染、不用账号、不用积分，同输入重跑结果一致。"
+description_en: "Turn a {{DISPLAY}} list into a vertical follow-along video with single-screen highlighting, rendered locally and reproducibly."
+version: 0.1.0
+author: ericfjl
+visibility: public
+metadata:
+  contract: 1
+  suite: study-video-suite
+  role: subject
+examples_zh:
+  - 把今天老师发的{{DISPLAY}}清单做成跟读视频
+  - 用这份清单做一集 10 分钟的整表高亮跟读
+examples_en:
+  - Turn today's {{DISPLAY}} list into a follow-along video
+  - Make a 10-minute single-screen highlight video from this list
+---
+
+# 学习视频 · {{DISPLAY}}
+
+自包含学科 skill：**不需要安装基座**，`engine/` 里带着完整引擎源码（构建期内联）。
+
+## 快速开始
+
+```bash
+python scripts/render.py --content my_content.json --lesson my_lesson.json \
+  --profile profiles/{{NAME}}.json --out out/
+```
+
+## 待补
+
+- [ ] 调 `profiles/{{NAME}}.json`，逐项写 `derived_from` 与 `extra.parameter_provenance`
+- [ ] 写 `adapters/{{NAME}}.py` 的 `validate()` / `prepare()`
+- [ ] `python conformance/run.py --subject <构建出的包目录>` 自证兼容
+- [ ] description 与兄弟学科包保持正交
