@@ -1,11 +1,11 @@
 ---
 name: study-video-engine
-description: 学科学习视频的渲染引擎与契约基座，面向开发/扩展者。把 content.json（内容）、lesson.json（教学编排）、profile.json（表现）三层契约校验后渲染成 720×1280 竖屏跟读视频，产出 final.mp4、build_report.json 与可复现的 manifest.json；内置 general profile 可单独出片，并提供 build.py 把引擎内联成自包含学科包、conformance 一致性测试与 validate.py 契约校验。当用户要「搭基座 / 新增一个学科包 / 派生学习视频 skill / 校验契约兼容性 / 构建 study-video-* 套件」时使用。做具体学科的成品视频请用对应的学科 skill（study-video-english / hanzi / math），本 skill 不面向最终家长用户。
+description: 学科学习视频的渲染引擎与契约基座，面向开发/扩展者。把 content.json（内容）、lesson.json（教学编排）、profile.json（表现）三层契约校验后渲染成 720×1280 竖屏跟读视频与 recall 主动回忆视频，产出 final.mp4 / recall.mp4、recall_plan.json、review_schedule.json、build_report.json 与可复现的 manifest.json；内置 general profile 可单独出片，并提供 build.py 把引擎内联成自包含学科包、conformance 一致性测试与 validate.py 契约校验。当用户要「搭基座 / 新增一个学科包 / 派生学习视频 skill / 校验契约兼容性 / 构建 study-video-* 套件」时使用。做具体学科的成品视频请用对应的学科 skill（study-video-english / hanzi / math），本 skill 不面向最终家长用户。
 display_name: 学习视频引擎
 display_name_en: Study Video Engine
-description_zh: "学科学习视频的引擎与契约基座。三层数据契约（内容 / 教学编排 / 表现）经校验后渲染为 720×1280 竖屏跟读视频，同输入重跑结果字节一致并附可复现清单。内置 general profile 可单独出片；提供构建期内联、一致性测试与新学科脚手架，供派生 study-video-english / hanzi / math 等自包含学科包。"
+description_zh: "学科学习视频的引擎与契约基座。三层数据契约（内容 / 教学编排 / 表现）经校验后渲染为 720×1280 竖屏跟读视频，并支持 recall 主动回忆三段式（提示 → 静音回想 → 揭示核对）与 Day 1/2/4/7/14/30 间隔复习排期；同输入重跑结果字节一致并附可复现清单。内置 general profile 可单独出片；提供构建期内联、一致性测试与新学科脚手架，供派生 study-video-english / hanzi / math 等自包含学科包。"
 description_en: "Engine and contract base for subject learning videos. Validates a three-layer contract (content / lesson / profile) and renders 720x1280 vertical follow-along videos with byte-identical reproducibility and a manifest. Ships a general profile, build-time vendoring, a conformance suite and a scaffolding template for self-contained subject skills."
-version: 0.1.0
+version: 0.2.0
 author: ericfjl
 visibility: public
 metadata:
@@ -30,7 +30,7 @@ examples_en:
 
 | 角色 | 何时执行 | 产物 |
 |---|---|---|
-| 运行时引擎 `engine/` + `scripts/render.py` | 每条视频的每一帧 | `final.mp4`、报告、清单 |
+| 运行时引擎 `engine/` + `scripts/render.py` | 每条视频的每一帧 | `final.mp4` / `recall.mp4`、教学编排产物、报告、清单 |
 | 构建期打包器 `build.py` | 每次发学科包 | 自包含、可单装的学科包目录 |
 | 脚手架 `templates/subject-skill/` | 新建学科包一次 | SKILL.md + profile + adapter 骨架 |
 
@@ -54,6 +54,11 @@ python scripts/render.py --content assets/example_content.json \
 # 4) 出片
 python scripts/render.py --content ... --lesson ... --profile ... --out out/
 
+# 4b) 主动回忆（lesson 的 mode 设为 mixed 或 recall）
+python scripts/render.py --content assets/example_content.json \
+  --lesson assets/example_lesson_recall.json --profile profiles/english.json \
+  --out out_recall/ --preview
+
 # 5) 一致性自检 + 构建学科包
 python conformance/run.py
 python build.py --subject english --out ../dist/
@@ -71,7 +76,7 @@ python build.py --subject english --out ../dist/
 
 ## 硬规则（来自 docs/decisions/）
 
-不评分、不碰教材版权、不做 LLM 创作、无运行时依赖、不加字幕轨、默认关粒子与进度条。理由见 `docs/decisions/` 下各 ADR；能自动检的已写进 `conformance/run.py`。
+不评分、不碰教材版权、不做 LLM 创作、无运行时依赖、不加字幕轨、默认关粒子与进度条、复习排期不自动发视频。理由见 `docs/decisions/` 下各 ADR（0007 是 recall 实现边界）；能自动检的已写进 `conformance/run.py`。
 
 ## 扩展
 

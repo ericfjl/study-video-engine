@@ -1,7 +1,7 @@
 {
   "suite": "study-video-suite",
   "contract": 1,
-  "engine_version": "0.1.0",
+  "engine_version": "0.2.0",
   "brand": "study-video",
   "note": "本文件是构建清单与版本锁，不是运行时依赖声明。Agent Skills 规范无 dependencies 字段，学科包自包含且可单独安装。",
   "skills": [

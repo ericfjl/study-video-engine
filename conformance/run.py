@@ -23,6 +23,7 @@ import adapter  # noqa: E402
 import contract  # noqa: E402
 import jsonschema_lite  # noqa: E402
 import manifest as manifest_mod  # noqa: E402
+import recall  # noqa: E402
 import timeline  # noqa: E402
 
 RESULTS = []
@@ -212,6 +213,144 @@ def plan_defaults():
     return '默认序列与复习排期符合教学设计'
 
 
+# ---------------------------------------------------------------- v0.2.0 教学编排
+def _recall_docs():
+    c = read(os.path.join(ROOT, 'assets', 'example_content.json'))
+    l = read(os.path.join(ROOT, 'assets', 'example_lesson_recall.json'))
+    p = read(os.path.join(ROOT, 'profiles', 'english.json'))
+    contract.fill_defaults(l, p)
+    return c, l, p
+
+
+def recall_scene_implemented():
+    _, l, _ = _recall_docs()
+    plan = timeline.build_plan(l, 10)
+    expect('recall' in timeline.IMPLEMENTED, 'recall 仍被列为未实现原语')
+    expect(plan['recall_active'], 'mixed 模式未激活 recall 段')
+    expect(not plan['unimplemented_scenes'], f'仍有未实现场景 {plan["unimplemented_scenes"]}')
+    expect(plan['scenes'] == ['intro', 'list_highlight', 'recall', 'outro'],
+           'mixed 默认序列不符')
+    expect(plan['review_days'] == 6, '复习日计数不符')
+    return 'recall 原语已实现，mixed 序列无缺口'
+
+
+def recall_three_phase_plan():
+    c, l, p = _recall_docs()
+    plan = recall.build_recall_plan(c, l['teaching'], p)
+    expect(plan['contract'] == contract.CONTRACT, 'recall_plan 契约版本不符')
+    expect(plan['items'] == 10 and len(plan['units']) == 10, '单元数不符')
+    expect(plan['hint_policy'] == 'meaning', '提示策略不符')
+    think_total = 0.0
+    for u in plan['units']:
+        types = [ph['type'] for ph in u['phases']]
+        expect(types == list(recall.PHASES), f"第 {u['index']} 条三段式顺序错: {types}")
+        think = u['phases'][1]
+        expect(think['duration'] == l['teaching']['recall']['prompt_seconds'],
+               '回想停顿时长未取契约值')
+        expect(u['prompt_display'] != u['main'], '提示泄露了答案 main')
+        # 停顿段必须静音：不得有任何 cue 起点落在 think 区间
+        bad = [q['key'] for q in plan['cues']
+               if think['at'] <= q['at'] < think['at'] + think['duration']]
+        expect(not bad, f'回想段不是静音，落入 cue: {bad}')
+        expect(u['phases'][0]['at'] < think['at'] < u['phases'][2]['at'],
+               '三段时间戳不递进')
+        think_total += think['duration']
+    expect(abs(think_total - 25.0) < 1e-6, '总回想时长不符')
+    keys = {q['key'] for q in plan['cues']}
+    expect('0:prompt' in keys and '0:main' in keys and '0:meaning' in keys,
+           '提示 / 主项 / 释义语音缺项')
+    expect(len(plan['cues']) == 30, 'cue 数应为 10 条 × 3 段')
+    return f'{plan["items"]} 个三段式单元 · {len(plan["cues"])} cue · 停顿合计 {think_total:g}s'
+
+
+def recall_no_answer_leak_in_prompt():
+    """hint_policy=first_letter / none 时提示更不能出现完整 main。"""
+    c, l, p = _recall_docs()
+    for policy in ('none', 'first_letter', 'meaning'):
+        t = json.loads(json.dumps(l['teaching']))
+        t['recall']['hint_policy'] = policy
+        plan = recall.build_recall_plan(c, t, p)
+        for u in plan['units']:
+            expect(u['main'] not in u['prompt_display'],
+                   f'{policy}: 提示含完整答案 {u["main"]}')
+        if policy == 'none':
+            expect(all(not u['prompt_read'] for u in plan['units']),
+                   'none 策略不应朗读提示')
+        if policy == 'first_letter':
+            expect(plan['units'][0]['prompt_display'].startswith('c'),
+                   '首字母线索不符')
+            expect(all(not u['prompt_read'] for u in plan['units']),
+                   '首字母线索不应朗读（会泄露读音）')
+    return '3 种提示策略均不泄露答案'
+
+
+def review_schedule_deterministic():
+    c, l, _ = _recall_docs()
+    order = adapter.order_indices(c['items'], l['teaching'])
+    s = recall.build_review_schedule(c, l['teaching'], order)
+    s2 = recall.build_review_schedule(c, l['teaching'], order)
+    expect(s == s2, '同输入两次排期不一致（破坏可复现）')
+    expect(s['schedule_days'] == l['teaching']['review_schedule'], '排期天数未取契约值')
+    expect(s['total_items'] == 10, '条目总数不符')
+    counts = [d['item_count'] for d in s['days']]
+    expect(counts == sorted(counts), '复习覆盖量未随天数递增')
+    expect(s['days'][-1]['item_count'] == 10, '最后复习日未覆盖全部条目')
+    expect(sorted(s['days'][-1]['item_indices']) == list(range(10)), '末日索引不全')
+    expect('不上传' in s['privacy'], '缺隐私边界声明')
+    return f'{len(s["days"])} 个复习日 · 覆盖 {counts} · 确定性成立'
+
+
+def order_shared_across_outputs():
+    """跟读片 / 回忆片 / 复习排期必须共用同一编排顺序。"""
+    c, l, _ = _recall_docs()
+    t = json.loads(json.dumps(l['teaching']))
+    t['order'] = 'shuffle'
+    t['seed'] = 42
+    idx = adapter.order_indices(c['items'], t)
+    items = adapter.order_items(c['items'], t)
+    expect([x['main'] for x in items] == [c['items'][i]['main'] for i in idx],
+           'order_indices 与 order_items 不一致')
+    plan = recall.build_recall_plan(c, t, read(os.path.join(ROOT, 'profiles', 'english.json')), idx)
+    expect([u['main'] for u in plan['units']] == [c['items'][i]['main'] for i in idx],
+           'recall 单元顺序未沿用教学编排')
+    s = recall.build_review_schedule(c, t, idx)
+    expect(s['order'] == idx, '复习排期顺序未沿用教学编排')
+    return f'shuffle(seed=42) 三处顺序一致: {idx}'
+
+
+def recall_no_decorations():
+    src = text(os.path.join(ROOT, 'engine', 'recall_render.py'))
+    expect('make_particles' not in src, 'recall 渲染调用了粒子背景')
+    expect('soft_bgm' not in src, 'recall 渲染加入了无关 BGM')
+    expect('progress' not in src, 'recall 渲染引入进度条')
+    c, l, p = _recall_docs()
+    plan = recall.build_recall_plan(c, l['teaching'], p)
+    expect(plan['decorations'] == {'particles': 0, 'progress': False},
+           'recall_plan 装饰开关不符')
+    return 'recall 遵守一致性原则：无粒子 / 无进度条 / 无 BGM'
+
+
+def manifest_teaching_outputs():
+    """新增可选字段不升 contract，但必须被 manifest schema 允许且稳定。"""
+    c, l, p = _recall_docs()
+    docs = {'content': c, 'lesson': l, 'profile': p,
+            'paths': {'content': os.path.join(ROOT, 'assets', 'example_content.json'),
+                      'lesson': os.path.join(ROOT, 'assets', 'example_lesson_recall.json'),
+                      'profile': os.path.join(ROOT, 'profiles', 'english.json')}}
+    plan = timeline.build_plan(l, 10)
+    to = {'recall_plan_sha256': 'a' * 64, 'review_schedule_sha256': 'b' * 64,
+          'units': 10, 'cues': 30, 'think_seconds': 2.5,
+          'hint_policy': 'meaning', 'review_days': [1, 2, 4, 7, 14, 30],
+          'outputs': ['recall.mp4']}
+    mf = manifest_mod.build('engine-v0.2.0', os.path.join(ROOT, 'engine'),
+                            docs, plan, '/nonexistent/recall.mp4', teaching_outputs=to)
+    errs = contract.validate_doc('manifest', mf)
+    expect(not errs, f'teaching_outputs 不被 manifest schema 接受: {errs}')
+    expect(mf['teaching_outputs'] == to, 'teaching_outputs 写入失真')
+    expect(mf['contract'] == 1, '新增可选字段不应升 contract')
+    return 'manifest 接受 teaching_outputs 且 contract 仍为 1'
+
+
 # ---------------------------------------------------------------- 产物与自包含
 def manifest_shape():
     case = read(os.path.join(ROOT, 'conformance', 'cases', 'expected.json'))
@@ -237,7 +376,7 @@ def manifest_shape():
 def engine_self_contained(engine_dir):
     required = ('av_utils.py', 'make_study_video.py', 'make_study_v2.py',
                 'check_env.py', 'contract.py', 'adapter.py', 'timeline.py',
-                'manifest.py', 'jsonschema_lite.py')
+                'manifest.py', 'jsonschema_lite.py', 'recall.py', 'recall_render.py')
     missing = [f for f in required if not os.path.isfile(os.path.join(engine_dir, f))]
     expect(not missing, f'engine/ 缺文件: {missing}')
     return f'{len(required)} 个引擎文件齐备'
@@ -280,6 +419,13 @@ def main():
     check('shuffle 必须有 seed', shuffle_requires_seed)
     check('content → TSV → cards 往返', adapter_roundtrip)
     check('教学计划默认值', plan_defaults)
+    check('recall 原语已实现', recall_scene_implemented)
+    check('三段式时间轴与静音回想', recall_three_phase_plan)
+    check('提示不泄露答案', recall_no_answer_leak_in_prompt)
+    check('复习排期确定性', review_schedule_deterministic)
+    check('三处产物共用编排顺序', order_shared_across_outputs)
+    check('recall 遵守一致性原则', recall_no_decorations)
+    check('manifest 接受教学产物指纹', manifest_teaching_outputs)
     check('manifest 形状与确定性', manifest_shape)
     check('基座 engine 自包含', lambda: engine_self_contained(os.path.join(ROOT, 'engine')))
     if args.subject:

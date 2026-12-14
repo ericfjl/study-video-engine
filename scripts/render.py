@@ -20,10 +20,11 @@ sys.path.insert(0, ENGINE)
 import adapter  # noqa: E402
 import contract  # noqa: E402
 import manifest as manifest_mod  # noqa: E402
+import recall_render  # noqa: E402
 import timeline  # noqa: E402
 
 V2 = os.path.join(ENGINE, 'make_study_v2.py')
-ENGINE_VERSION = 'engine-v0.1.0'
+ENGINE_VERSION = 'engine-v0.2.0'
 
 
 def build_command(tsv, final, stage, docs, work_dir):
@@ -86,20 +87,46 @@ def main():
     work_dir = os.path.join(out, '_work')
     os.makedirs(work_dir, exist_ok=True)
     tsv = os.path.join(work_dir, 'content.tsv')
+    # 教学编排层给出索引序列，跟读片 / 回忆片 / 复习排期共用同一顺序
+    order = adapter.order_indices(docs['content']['items'], docs['lesson']['teaching'])
     n = adapter.to_tsv(docs['content'], docs['lesson']['teaching'], tsv)
 
     plan = timeline.build_plan(docs['lesson'], n)
     warns = timeline.warnings(plan)
     stage = 'preview' if args.preview else args.stage
     final = os.path.join(out, 'final.mp4')
+    recall_active = plan['recall_active'] and stage in ('all', 'preview')
+    # recall 模式只出回忆片；mixed 模式 = 跟读片 + 回忆片
+    run_main = plan['mode'] != 'recall'
 
     cmd = build_command(tsv, final, stage, docs, work_dir)
     print(f'[engine] {n} 条 · mode={plan["mode"]} · scenes={" → ".join(plan["scenes"])}', flush=True)
     for w in warns:
         print('[warn] ' + w, flush=True)
-    rc = subprocess.run(cmd, cwd=ENGINE).returncode
-    if rc != 0:
-        raise SystemExit(f'渲染失败 (exit {rc})')
+    if plan['recall_active'] and not recall_active:
+        print('[warn] 分阶段模式（audio/video）跳过 recall 段，用 --stage all 补齐', flush=True)
+    if run_main:
+        rc = subprocess.run(cmd, cwd=ENGINE).returncode
+        if rc != 0:
+            raise SystemExit(f'渲染失败 (exit {rc})')
+
+    recall_info = None
+    if recall_active:
+        recall_info = recall_render.run(docs['content'], docs['lesson']['teaching'],
+                                      docs['profile'], out,
+                                      preview=(stage == 'preview'),
+                                      item_order=order)
+        print(f'[recall] {recall_info["units"]} 单元 · {recall_info["cues"]} cue · '
+              f'停顿 {recall_info["think_seconds"]}s · 排期 {recall_info["review_days"]}',
+              flush=True)
+
+    primary = final if run_main else os.path.join(out, 'recall.mp4')
+    # 只把稳定指纹写进 manifest（不含绝对路径、不含时间戳）
+    mf_outputs = None
+    if recall_info:
+        mf_outputs = {k: recall_info[k] for k in
+                      ('recall_plan_sha256', 'review_schedule_sha256', 'units',
+                       'cues', 'think_seconds', 'hint_policy', 'review_days', 'outputs')}
 
     report = {
         'contract': contract.CONTRACT,
@@ -116,11 +143,14 @@ def main():
             'loudness': docs['profile']['loudness'],
             'theme': docs['profile']['theme'],
         },
-        'output': os.path.basename(final),
+        'output': os.path.basename(primary),
     }
+    if recall_info:
+        report['teaching_outputs'] = recall_info
     write_json(os.path.join(out, 'build_report.json'), report)
 
-    mf = manifest_mod.build(args.engine_version, ENGINE, docs, plan, final)
+    mf = manifest_mod.build(args.engine_version, ENGINE, docs, plan, primary,
+                            teaching_outputs=mf_outputs)
     errs = contract.validate_doc('manifest', mf)
     if errs:
         raise SystemExit('manifest 不符合契约: ' + '; '.join(errs))

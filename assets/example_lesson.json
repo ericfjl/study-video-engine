@@ -9,5 +9,5 @@
     "difficulty": "normal",
     "design_notes": "整表一屏高亮对应 Mayer 信号原则；分段与复习排期对应分段原则与间隔重复。默认不加字幕轨（冗余原则）、默认关装饰（一致性原则）。"
   },
-  "notes": "示例教学计划。改 mode 为 mixed 即引入 recall 场景（渲染留 engine-v0.2.0，契约已可校验）。"
+  "notes": "示例教学计划。改 mode 为 mixed 即引入 recall 场景，参见 assets/example_lesson_recall.json。"
 }

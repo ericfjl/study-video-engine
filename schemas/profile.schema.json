@@ -15,6 +15,7 @@
       "additionalProperties": false,
       "properties": {
         "title": {"type": "string", "maxLength": 80},
+        "recall_title": {"type": "string", "maxLength": 80, "description": "engine-v0.2.0 起：回忆片标题，避免复用跟读标题造成语义错位"},
         "footer": {"type": "string", "maxLength": 80},
         "main": {"type": "string", "maxLength": 20},
         "meaning": {"type": "string", "maxLength": 20}

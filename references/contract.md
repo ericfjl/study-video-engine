@@ -32,7 +32,10 @@ study-video-engine/
 ├─ subjects/<name>/         学科包源码
 ├─ conformance/cases/       golden 输入与期望值
 └─ <出片目录>/
-   ├─ final.mp4
+   ├─ final.mp4             跟读片（mode=recall 时不产出）
+   ├─ recall.mp4            回忆片（含 recall 段时产出）
+   ├─ recall_plan.json      三段式精确时间轴
+   ├─ review_schedule.json  间隔复习排期（只产数据，不发视频）
    ├─ build_report.json     本次渲染的过程数据
    └─ manifest.json         可复现清单
 ```
@@ -51,15 +54,18 @@ study-video-english/
 
 ## 产物形状（Artifact shape）
 
-- `final.mp4`：720×1280、24fps、H.264 + AAC，不含字幕轨（冗余原则）。
-- `build_report.json`：items 数、cue 时间戳、每卡时长、响度实测、警告列表。
-- `manifest.json`：输入哈希、引擎版本与源码哈希、解析后的参数、输出哈希与响度。**同一组输入重跑，`output.sha256` 必须一致**；不一致即 bug，由 `conformance/run.py` 拦截。
+- `final.mp4` / `recall.mp4`：720×1280、24fps、H.264 + AAC，不含字幕轨（冗余原则）。
+- `recall_plan.json`：`units[]` 的 prompt/think/reveal 三段时间戳、`cues[]` 精确 `at`、总时长、装饰开关。think 段内不得有 cue 起点（静音回想）。
+- `review_schedule.json`：Day 1/2/4/7/14/30 每天的 `item_indices`、覆盖量与建议，确定性轮转；不含身份与行为数据。
+- `build_report.json`：items 数、cue 时间戳、每卡时长、响度实测、警告列表、`teaching_outputs` 摘要。
+- `manifest.json`：输入哈希、引擎版本与源码哈希、解析后的参数、输出哈希与响度、可选 `teaching_outputs` 指纹。**同一组输入重跑，`output.sha256` 必须一致**；不一致即 bug，由 `conformance/run.py` 拦截。
 
 ## 字段速查
 
 - `content.schema.json`：`contract`, `subject`, `title`, `items[]`（`main` 必填；`hint` / `meaning` / `speak_main` / `speak_meaning` / `extra` 可选）, `source`, `extra`。
 - `lesson.schema.json`：`contract`, `teaching`（`mode` / `order` / `seed` / `segment` / `review_schedule` / `recall` / `difficulty`）, `scenes[]`, `notes`。
-- `profile.schema.json`：`contract`, `name`, `display_name`, `derived_from`, `labels`, `voice.{main,meaning}`, `timing`, `loudness`, `theme`, `adapter`, `usage`, `extra`。
+- `profile.schema.json`：`contract`, `name`, `display_name`, `derived_from`, `labels`（含可选 `recall_title`）, `voice.{main,meaning}`, `timing`, `loudness`, `theme`, `adapter`, `usage`, `extra`。
+- `manifest.schema.json`：除输入/输出/解析参数外，可选 `teaching_outputs` 记录 recall 产物指纹（engine-v0.2.0 新增）。
 
 **`extra` 是唯一的扩展口**：引擎不读、不校验其内部结构，由 `profile.adapter.validator` 解释。新增学科不要往契约里塞学科字段。
 
@@ -71,7 +77,7 @@ study-video-english/
 
 | 变更 | 是否升 contract |
 |---|---|
-| 新增可选字段 | 否 |
+| 新增可选字段 | 否（v0.2.0 的 `labels.recall_title` / `manifest.teaching_outputs` 即此类） |
 | 收紧校验 / 改默认值 | 否，但要在 CHANGELOG 标出 |
 | 删字段 / 改类型 / 改语义 | **是**，且 `conformance/cases/` 全量更新 |
 | 引擎修 bug | 否，升 `engine-vX.Y.Z` |

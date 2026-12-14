@@ -5,6 +5,7 @@
   "derived_from": "Mayer 多媒体学习理论默认值 + 引擎内置兜底；不含学科特化调参，详见 references/teaching_design.md",
   "labels": {
     "title": "整表高亮跟读",
+    "recall_title": "主动回忆练习",
     "footer": "整表一屏 · 读到哪条哪条亮",
     "main": "条目",
     "meaning": "说明"

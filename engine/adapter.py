@@ -9,10 +9,15 @@ import random
 COLS = ('main', 'hint', 'meaning', 'speak_main', 'speak_meaning')
 
 
-def order_items(items, teaching):
-    """顺序即教学决策。shuffle 必须带 seed，保证可复现。"""
+def order_indices(items, teaching):
+    """顺序即教学决策。返回索引序列，供 TSV 与 recall 共用同一编排。
+
+    返回索引而不是条目副本，是为了让跟读片与回忆片、复习排期三者的
+    条目顺序严格一致（contract.md：顺序属于教学编排层，不各自决定）。
+    shuffle 必须带 seed，保证可复现。
+    """
     order = teaching.get('order', 'given')
-    out = list(items)
+    out = list(range(len(items)))
     if order == 'reverse':
         out.reverse()
     elif order == 'shuffle':
@@ -21,10 +26,14 @@ def order_items(items, teaching):
             raise ValueError('order=shuffle 必须给 teaching.seed，否则不可复现')
         random.Random(seed).shuffle(out)
     elif order == 'review_first':
-        out = out[::-1]  # 复习优先：先回放后段，再正序
+        out = out[::-1]  # 复习优先：先回放后段
     elif order != 'given':
         raise ValueError(f'unknown order: {order}')
     return out
+
+
+def order_items(items, teaching):
+    return [items[i] for i in order_indices(items, teaching)]
 
 
 def to_tsv(content, teaching, out_path):

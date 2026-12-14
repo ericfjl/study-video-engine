@@ -36,7 +36,8 @@ def sha256_dir(path, suffixes=('.py', '.json')):
     return h.hexdigest()
 
 
-def build(engine_version, engine_dir, docs, plan, output_path, loudness=None):
+def build(engine_version, engine_dir, docs, plan, output_path, loudness=None,
+          teaching_outputs=None):
     out = {
         'contract': CONTRACT,
         'engine_version': engine_version,
@@ -57,6 +58,8 @@ def build(engine_version, engine_dir, docs, plan, output_path, loudness=None):
         'output': {'path': os.path.basename(output_path), 'sha256': '', 'bytes': 0},
         'usage': {'enabled': bool(docs['profile'].get('usage', {}).get('enabled', False))},
     }
+    if teaching_outputs:
+        out['teaching_outputs'] = teaching_outputs
     if os.path.isfile(output_path):
         out['output'].update({
             'sha256': sha256_file(output_path),

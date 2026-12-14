@@ -1,0 +1,13 @@
+{
+  "contract": 1,
+  "teaching": {
+    "mode": "mixed",
+    "order": "given",
+    "segment": {"max_items": 120, "max_seconds": 300, "split": false},
+    "review_schedule": [1, 2, 4, 7, 14, 30],
+    "recall": {"prompt_seconds": 2.5, "reveal_seconds": 1.5, "hint_policy": "meaning"},
+    "difficulty": "normal",
+    "design_notes": "mixed = 先整表跟读（信号原则）再主动回忆（检索练习）。hint_policy=meaning 给中文释义并朗读，让学生回想英文单词；停顿 2.5s 不朗读、不显示答案，是 recall 与跟读的本质区别。复习排期按间隔重复 Day 1/2/4/7/14/30 产出数据，不自动发视频。"
+  },
+  "notes": "recall 示例教学计划。与 example_lesson.json 共用同一份 example_content.json，验证同一内容可产出两种教学形态。"
+}

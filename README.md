@@ -11,7 +11,7 @@
 
 | 角色 | 何时执行 | 产物 |
 |---|---|---|
-| 运行时引擎 `engine/` | 每条视频的每一帧 | `final.mp4` + `build_report.json` + `manifest.json` |
+| 运行时引擎 `engine/` | 每条视频的每一帧 | `final.mp4` / `recall.mp4` + `recall_plan.json` / `review_schedule.json` + `build_report.json` + `manifest.json` |
 | 构建期内联 `build.py` | 每次发学科包 | 自包含学科包（内含 `engine/` 源码副本） |
 | 脚手架 `templates/subject-skill/` | 新建学科包一次 | SKILL.md + profile + adapter 骨架 |
 
@@ -34,6 +34,10 @@ python scripts/validate.py --content assets/example_content.json \
 python scripts/render.py --content assets/example_content.json \
   --lesson assets/example_lesson.json --profile profiles/general.json \
   --out out/ --preview
+# 主动回忆（mixed = 跟读片 + 回忆片；recall = 只出回忆片）
+python scripts/render.py --content assets/example_content.json \
+  --lesson assets/example_lesson_recall.json --profile profiles/english.json \
+  --out out_recall/ --preview
 python conformance/run.py
 python build.py --subject english --out ../dist/
 ```
@@ -48,11 +52,11 @@ python build.py --subject english --out ../dist/
 | `lesson.json` | 教学编排 | 学科包 / 用户；决定顺序、分段、复习节奏、场景 |
 | `profile.json` | 表现 | 学科包；配色、音色、节奏、科目校验器 |
 
-单一入口 `scripts/render.py`，产物 `final.mp4` + `build_report.json` + `manifest.json`。**同一组输入重跑，`manifest.output.sha256` 必须一致**，由 `conformance/run.py` 拦截。
+单一入口 `scripts/render.py`。`highlight` 只出跟读片；`mixed` 额外出 `recall.mp4`（提示 → 静音回想 → 揭示核对）与 `recall_plan.json` / `review_schedule.json`；`recall` 只出回忆片。复习排期是给用户看的建议数据，不自动发视频。**同一组输入重跑，`manifest.output.sha256` 必须一致**，由 `conformance/run.py` 拦截。
 
 ## 设计依据与拒绝清单
 
-`references/teaching_design.md` 写清 Mayer 多媒体学习理论（信号/分段/一致性/冗余/邻近）与 SRS 检索练习如何变成默认值；`docs/decisions/` 用 ADR 固化**拒绝清单**：
+`references/teaching_design.md` 写清 Mayer 多媒体学习理论（信号/分段/一致性/冗余/邻近）与 SRS 检索练习如何变成默认值；`docs/decisions/` 用 ADR 固化**拒绝清单**（0007 专门写 recall 的实现边界）：
 
 不评分 · 不碰教材版权 · 不做 LLM 创作 · 无运行时依赖 · 不加字幕轨 · 默认关粒子与进度条 · 素材不进包。
 
@@ -78,7 +82,7 @@ verify_vendor.py  校验包内 engine 哈希
 
 ## 版本
 
-引擎独立发版 `engine-vX.Y.Z`，见 `CHANGELOG.md`。契约版本 `contract` 与引擎版本分离：只有破坏性字段变更才升 `contract`。
+引擎独立发版 `engine-vX.Y.Z`，见 `CHANGELOG.md`。当前 **engine-v0.2.0**：recall 主动回忆与间隔复习排期已进渲染，22 条一致性断言全过，`recall.mp4` 两次重跑字节一致。契约版本 `contract` 与引擎版本分离：只有破坏性字段变更才升 `contract`（v0.2.0 只新增可选字段，仍为 1）。
 
 ## 合规
 

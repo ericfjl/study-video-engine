@@ -5,18 +5,18 @@ display_name: 学习视频 · 英语跟读
 display_name_en: Study Video · English Follow-along
 description_zh: "把老师发的英语词表变成竖屏跟读视频：整份清单始终一屏铺开，读到哪条哪条放大发亮，母语级标准美音逐词朗读，中文释义小声带过，音标显示在上方大字卡。本地渲染、不用账号、不用积分，同一份词表重跑结果一致。"
 description_en: "Turn an English word list into a vertical follow-along video: the whole list stays on one screen while the current word enlarges and glows, read aloud by a native neural voice with a quiet Chinese gloss and IPA on the top card. Rendered locally, no account or credits, reproducible."
-version: 0.1.0
+version: 0.2.0
 author: ericfjl
 visibility: public
 metadata:
   contract: 1
   suite: study-video-suite
   role: subject
-  engine: engine-v0.1.0
+  engine: engine-v0.2.0
 examples_zh:
   - 把今天老师发的这 20 个单词做成睡前跟读视频
   - 用这份词表做一集 10 分钟的整表高亮跟读，带上音标
-  - 把这 100 个词分成两集，做成可以复习的跟读视频
+  - 把这 20 个词做成先跟读、再遮住答案回想的复习视频
 examples_en:
   - Turn today's 20 words into a bedtime follow-along video
   - Make a 10-minute single-screen highlight video with IPA from this list
@@ -49,6 +49,8 @@ python scripts/render.py --content my_content.json --lesson my_lesson.json \
 整份清单始终一屏铺开（Mayer 信号原则），当前单词在顶部大字卡放大发亮，同时列表里对应那一行金色高亮。上方显示单词、音标、中文释义；逐词标准美音朗读，中文释义小声快速带过。
 
 没有粒子背景、没有进度条、没有字幕轨——都是按认知负荷理论刻意去掉的，不是没做。
+
+**还能做主动回忆**：把 `lesson.json` 的 `mode` 设为 `mixed`（先跟读后回忆）或 `recall`（只回忆），就额外得到 `recall.mp4`——给中文提示 → 静音回想 2.5 秒 → 揭示英文单词核对，以及一份 Day 1/2/4/7/14/30 的 `review_schedule.json` 复习排期。排期是给你看的建议，不会自动发视频、也不会采集孩子的任何数据。
 
 ## 参数从哪来
 

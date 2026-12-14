@@ -24,7 +24,7 @@ ENGINE_FILES = ('.py',)
 COPY_DIRS = ('engine', 'scripts', 'schemas')
 SUBJECT_FILES = ('SKILL.md', 'VENDOR.json')
 CONTRACT = 1
-ENGINE_VERSION = 'engine-v0.1.0'
+ENGINE_VERSION = 'engine-v0.2.0'
 
 
 def read_json(path):
@@ -88,7 +88,8 @@ def build_subject(name, out_root, make_zip=False):
 
     # 4) assets 白名单（只放主题与模板数据，绝不放下载素材）
     os.makedirs(os.path.join(pkg, 'assets'), exist_ok=True)
-    for f in ('theme_default.json', 'example_content.json', 'example_lesson.json', 'example_words.tsv'):
+    for f in ('theme_default.json', 'example_content.json', 'example_lesson.json',
+              'example_lesson_recall.json', 'example_words.tsv'):
         shutil.copy2(os.path.join(ROOT, 'assets', f), os.path.join(pkg, 'assets', f))
 
     # 5) 版本锁：包内记录基座引擎哈希，供 verify_vendor.py 校验

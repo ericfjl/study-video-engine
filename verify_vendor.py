@@ -18,7 +18,8 @@ import contract  # noqa: E402
 import manifest as manifest_mod  # noqa: E402
 
 REQUIRED = ('av_utils.py', 'make_study_video.py', 'make_study_v2.py', 'check_env.py',
-            'contract.py', 'adapter.py', 'timeline.py', 'manifest.py', 'jsonschema_lite.py')
+            'contract.py', 'adapter.py', 'timeline.py', 'manifest.py', 'jsonschema_lite.py',
+            'recall.py', 'recall_render.py')
 
 
 def main():

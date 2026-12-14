@@ -8,7 +8,7 @@ DEFAULT_SEQUENCES = {
     'recall': ['intro', 'recall', 'outro'],
     'mixed': ['intro', 'list_highlight', 'recall', 'outro'],
 }
-IMPLEMENTED = {'intro', 'list_highlight', 'card', 'outro'}
+IMPLEMENTED = {'intro', 'list_highlight', 'card', 'outro', 'recall'}
 
 
 def build_plan(lesson, item_count):
@@ -31,6 +31,8 @@ def build_plan(lesson, item_count):
         'review_schedule': t['review_schedule'],
         'recall': t['recall'],
         'difficulty': t.get('difficulty', 'normal'),
+        'recall_active': 'recall' in scenes,
+        'review_days': len(t['review_schedule']),
         'unimplemented_scenes': [s for s in scenes if s not in IMPLEMENTED],
     }
     return plan
@@ -39,8 +41,11 @@ def build_plan(lesson, item_count):
 def warnings(plan):
     out = []
     if plan['unimplemented_scenes']:
-        out.append('场景尚未实现（契约已就位，渲染留 engine-v0.2.0）: '
+        out.append('场景尚未实现（契约已就位，随学科包开发）: '
                    + ', '.join(plan['unimplemented_scenes']))
+    if plan['recall_active']:
+        out.append('recall 段会额外产出 recall.mp4 / recall_plan.json / '
+                   'review_schedule.json；排期只生成数据，不自动发视频')
     if plan['segment']['planned_segments'] > 1 and not plan['segment']['split']:
         out.append(f"共 {plan['segment']['planned_segments']} 段，但未开 segment.split；"
                    '建议开启分集或调大 max_items')

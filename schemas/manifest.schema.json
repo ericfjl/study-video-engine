@@ -49,6 +49,21 @@
       "description": "反馈回路占位；默认不采集，见 profile.usage",
       "additionalProperties": false,
       "properties": {"enabled": {"type": "boolean"}}
+    },
+    "teaching_outputs": {
+      "type": "object",
+      "description": "engine-v0.2.0 起：recall 三段式与间隔复习排期的产物指纹。新增可选字段不升 contract。",
+      "additionalProperties": false,
+      "properties": {
+        "recall_plan_sha256": {"type": "string"},
+        "review_schedule_sha256": {"type": "string"},
+        "units": {"type": "integer"},
+        "cues": {"type": "integer"},
+        "think_seconds": {"type": "number"},
+        "hint_policy": {"type": "string"},
+        "review_days": {"type": "array", "items": {"type": "integer"}},
+        "outputs": {"type": "array", "items": {"type": "string"}}
+      }
     }
   }
 }

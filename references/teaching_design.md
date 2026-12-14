@@ -23,7 +23,11 @@
 - `lesson.teaching.recall`：`prompt_seconds: 2.5` / `reveal_seconds: 1.5` / `hint_policy: none`
 - `lesson.teaching.mode: mixed` → 先跟读后回忆
 
-**实现成本低、差异化最大**：把产品从「跟读视频生成器」升级成「复习材料生产线」。契约字段与校验已在 v0.1.0 就位，渲染原语 `recall` 留 engine-v0.2.0。
+**实现成本低、差异化最大**：把产品从「跟读视频生成器」升级成「复习材料生产线」。契约字段与校验在 v0.1.0 就位，`recall` 原语与排期渲染在 engine-v0.2.0 落地。
+
+**落地形态（v0.2.0）**：`recall.mp4` 是独立成片，不改已验证的整表跟读画面。每条固定 `prompt → think(静音 2.5s) → reveal`；`hint_policy` 三档（none / first_letter / meaning）都不允许提示含完整答案，`first_letter` 不朗读以免从读音泄露。`review_schedule.json` 按 Day 1/2/4/7/14/30 确定性轮转，覆盖量递增（10 条示例为 2/3/4/5/10/10），末日覆盖全部条目；**只产建议数据，不自动发视频、不采集学生行为**（ADR-0007）。跟读片、回忆片、复习排期共用 `adapter.order_indices()` 的同一编排顺序。
+
+竞品（Vibe 科普短片、跟读 App）全部是被动播放，没有「遮住答案 → 留白回想」这一段；这是目前差异化最大、且实现成本最低的能力。`conformance/run.py` 有 7 条断言专门守住它的教学语义（静音回想、不泄露答案、排期确定性、顺序一致、无装饰）。
 
 ## 英语跟读的黄金参数（来自六轮真实听感反馈）
 
